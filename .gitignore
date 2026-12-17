@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+
+# Runtime data, uploads and downloads
+data/
+downloads/
+.v3data/
+.v3cpp-smoke-data/
+.wm-scanner-tmp/
+
+# Logs, temporary files and local smoke-test state
+*.log
+*.part
+*.tmp
+.tmp-*
+interop-*/
+native/build/gui-smoke*/
+scanner/tests/.tmp-*/
+
+# Build output and local dependency builds
+build/
+dist/
+native/build/
+native/dist/
+scanner/build/
+scanner/dist/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.apk
+*.zip
+
+# Secrets and local certificates/keystores
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.bak
+*.bak-*
+
+# Local settings and editor/OS noise
+.vscode/
+.idea/
+settings.ini
+config/
+*.user
+*.pro.user
+Thumbs.db
+desktop.ini

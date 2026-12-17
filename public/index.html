@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhaleLink · 去中心化聊天与文件传输</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">W</div>
+      <div>
+        <h1>WhaleLink</h1>
+        <p>去中心化 · 聊天 · 文件互传</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      <label class="field-label" for="nickInput">昵称</label>
+      <input id="nickInput" maxlength="24" placeholder="你的昵称" autocomplete="off">
+      <div class="peer-id" title="节点持久公钥">节点 ID <code id="peerIdText">…</code></div>
+    </section>
+
+    <section class="panel" id="joinPanel">
+      <div class="panel-title">加入房间</div>
+      <label class="field-label" for="roomInput">房间名</label>
+      <input id="roomInput" maxlength="48" placeholder="例如 lobby" autocomplete="off">
+      <label class="field-label" for="passInput">房间口令 <span class="muted">可选</span></label>
+      <input id="passInput" type="password" maxlength="128" placeholder="留空则仅凭房间名" autocomplete="off">
+      <button id="joinBtn" class="btn primary block">加入房间</button>
+      <p class="hint">房间名 + 口令相同的节点通过 DHT 相互发现；聊天与文件都点对点直传。</p>
+    </section>
+
+    <section class="panel" id="v3JoinPanel">
+      <div class="panel-title">安全房间 v3 · 匿名</div>
+      <label class="field-label" for="v3RoomInput">房间名</label>
+      <input id="v3RoomInput" maxlength="48" placeholder="不写入本地历史" autocomplete="off">
+      <label class="field-label" for="v3PassInput">房间口令 <span class="muted">建议高强度</span></label>
+      <input id="v3PassInput" type="password" maxlength="128" placeholder="用于派生房间密钥" autocomplete="off">
+      <label class="field-label" for="v3HubInput">房间 Hub 地址</label>
+      <input id="v3HubInput" maxlength="300" placeholder="ws://127.0.0.1:8788/room" autocomplete="off">
+      <label class="check-line"><input id="v3JoinKeyRequired" type="checkbox"> 创建时启用加入密钥</label>
+      <input id="v3JoinKeyInput" maxlength="512" placeholder="加入密钥（若房间已启用）" autocomplete="off">
+      <div class="btn-row">
+        <button id="v3CreateBtn" class="btn primary small">创建安全房间</button>
+        <button id="v3JoinBtn" class="btn small">加入安全房间</button>
+      </div>
+      <p class="hint">X25519 + ML-KEM-768 混合握手、Double Ratchet、AES-256-GCM；每次入房生成一次性代号，聊天记录不写入浏览器存储。</p>
+    </section>
+
+    <section class="panel" id="roomPanel" hidden>
+      <div class="room-head">
+        <div>
+          <div class="muted small">当前房间</div>
+          <div class="room-name" id="roomName">—</div>
+        </div>
+        <button id="leaveBtn" class="btn ghost small">离开</button>
+      </div>
+      <section class="key-banner" id="v3KeysPanel" hidden>
+        <div class="key-banner-title">一次性密钥（仅现在显示，请立即保存）</div>
+        <div class="key-row"><span class="muted small">管理员密钥 1</span><code id="v3Key1Text"></code><button class="btn tiny" data-copy="v3Key1Text">复制</button></div>
+        <div class="key-row"><span class="muted small">管理员密钥 2</span><code id="v3Key2Text"></code><button class="btn tiny" data-copy="v3Key2Text">复制</button></div>
+        <div class="key-row" id="v3JoinKeyRow"><span class="muted small">加入密钥</span><code id="v3JoinKeyText"></code><button class="btn tiny" data-copy="v3JoinKeyText">复制</button></div>
+        <button class="btn tiny" id="v3DismissKeys">我已保存，隐藏</button>
+      </section>
+      <div class="panel-title">在线成员 <span id="peerCount" class="count">0</span></div>
+      <ul id="peerList" class="peer-list"></ul>
+
+      <section class="v3-admin" id="v3AdminPanel" hidden>
+        <div class="panel-title">安全房间管理</div>
+        <div id="v3ClaimBox">
+          <label class="field-label" for="v3Key1Input">已有管理员密钥 1？</label>
+          <div class="btn-row">
+            <input id="v3Key1Input" maxlength="128" placeholder="WLA1_…" autocomplete="off">
+            <button id="v3ClaimBtn" class="btn small">成为管理员</button>
+          </div>
+        </div>
+        <div class="btn-row v3-vote-row">
+          <button id="v3VoteBtn" class="btn small">投票删除全部历史</button>
+        </div>
+        <div id="v3AdminTools" hidden>
+          <label class="field-label" for="v3Key2Input">管理员密钥 2（立即清空全部设备历史）</label>
+          <div class="btn-row">
+            <input id="v3Key2Input" maxlength="128" placeholder="WLA2_…" autocomplete="off">
+            <button id="v3DeleteKey2Btn" class="btn small danger">强制删除</button>
+          </div>
+          <label class="check-line"><input id="v3KeepToggle" type="checkbox"> 管理员保留本机历史</label>
+          <label class="check-line"><input id="v3JoinKeyToggle" type="checkbox"> 要求加入密钥</label>
+          <div class="btn-row"><button id="v3NewJoinKeyBtn" class="btn tiny">生成/轮换加入密钥</button></div>
+          <div id="v3JoinKeyCreated" class="key-row" hidden><code id="v3JoinKeyCreatedText"></code><button class="btn tiny" data-copy="v3JoinKeyCreatedText">复制</button></div>
+          <label class="field-label" for="v3ChatWatermark">聊天水印（全房间）</label>
+          <select id="v3ChatWatermark">
+            <option value="off">关闭</option>
+            <option value="session">个人会话 ID</option>
+            <option value="network">本机 IP | MAC（需各自同意）</option>
+          </select>
+          <label class="check-line"><input id="v3OnionToggle" type="checkbox"> 仅允许通过洋葱网络聊天（仅管理员可开启）</label>
+          <p class="hint" id="v3OnionStatus">当前未通过 Tor/SOCKS5 连接；开启后本机将无法发送消息。</p>
+          <label class="check-line"><input id="v3IpBanToggle" type="checkbox"> 启用 IP 封禁</label>
+          <div class="btn-row">
+            <input id="v3BanIpInput" maxlength="64" placeholder="单个 IP 或 CIDR" autocomplete="off">
+            <button id="v3BanIpBtn" class="btn tiny">封禁</button>
+            <button id="v3UnbanIpBtn" class="btn tiny">解禁</button>
+          </div>
+          <ul id="v3BanList" class="peer-list"><li class="empty">封禁列表为空</li></ul>
+        </div>
+      </section>
+    </section>
+
+    <div class="status-line"><span id="connDot" class="dot"></span><span id="connText">正在连接本地服务…</span></div>
+    <div id="relayInfo" class="relay-line" hidden></div>
+  </aside>
+
+  <main id="main">
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">⇄</div>
+      <h2>点对点聊天与文件传输</h2>
+      <p>没有中心服务器。在左侧输入房间名和口令（可选）加入，同一房间的成员会通过分布式哈希表直接相连。</p>
+      <ul class="features">
+        <li><b>聊天</b> — 房间内广播，消息在同伴之间转发</li>
+        <li><b>文件</b> — 点对点流式传输，SHA-256 校验完整性</li>
+        <li><b>隐私</b> — 连接由 Noise 协议端到端加密，服务端不存储内容</li>
+      </ul>
+    </div>
+
+    <div id="roomView" class="room-view" hidden>
+      <div class="room-topbar">
+        <div class="topbar-title"># <span id="roomNameTop"></span> <span id="v3ModeBadge" class="badge" hidden>安全 v3</span></div>
+        <span id="v3WatermarkStatus" role="status" hidden></span>
+        <div class="topbar-right" id="downloadsInfo"></div>
+      </div>
+
+      <section id="transfersSection" class="transfers-section" hidden>
+        <div class="section-head"><span>文件传输</span><span id="transferCount" class="count">0</span></div>
+        <div id="transferList" class="transfer-list"></div>
+      </section>
+
+      <section class="chat-section">
+        <div id="messageList" class="message-list"></div>
+        <div id="v3WatermarkLayer" aria-hidden="true" hidden></div>
+        <div id="v3WatermarkConsent" hidden>
+          <h3>聊天内容已遮住</h3>
+          <p id="v3WatermarkNotice" role="status"></p>
+          <div class="btn-row">
+            <button id="v3WatermarkAgree" class="btn primary">同意读取并显示聊天</button>
+            <button id="v3WatermarkLeave" class="btn">离开房间</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="dropOverlay" class="drop-overlay" hidden>松开鼠标发送文件</div>
+
+      <footer class="composer">
+        <select id="v3FileTarget" class="v3-file-target" title="选择文件接收人" hidden></select>
+        <button id="sendFileBtn" class="btn icon-btn" title="发送文件">＋ 文件</button>
+        <input id="fileInput" type="file" multiple hidden>
+        <textarea id="msgInput" rows="1" maxlength="4000" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+        <button id="sendBtn" class="btn primary">发送</button>
+      </footer>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="/chat-pattern.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

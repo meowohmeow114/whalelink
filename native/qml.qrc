@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/Main.qml</file>
+        <file alias="qml/chat-pattern.js">../public/chat-pattern.js</file>
+        <file>qml/WhaleButton.qml</file>
+        <file>qml/WhaleField.qml</file>
+    </qresource>
+</RCC>

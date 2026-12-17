@@ -1,0 +1,23 @@
+{
+  "name": "whalelink",
+  "version": "0.3.1",
+  "private": true,
+  "description": "去中心化的点对点聊天与文件传输平台 (P2P chat & file transfer over Hyperswarm DHT)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "relay": "node src/relay-cli.js",
+    "test:interop-vectors": "node native/tests/generate-v2-vectors.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@hyperswarm/secret-stream": "^6.9.2",
+    "hyperdht": "^6.21.0",
+    "hyperswarm": "^4.10.0",
+    "ws": "^8.18.0"
+  }
+}

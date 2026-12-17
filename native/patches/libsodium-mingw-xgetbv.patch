@@ -1,0 +1,16 @@
+diff --git a/src/libsodium/sodium/runtime.c b/src/libsodium/sodium/runtime.c
+index bd3cf5f..d032aed 100644
+--- a/src/libsodium/sodium/runtime.c
++++ b/src/libsodium/sodium/runtime.c
+@@ -251,6 +251,11 @@ _sodium_runtime_intel_cpu_features(CPUFeatures * const cpu_features)
+             pop ecx
+             pop eax
+         }
++# elif defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
++        __asm__ __volatile__(".byte 0x0f, 0x01, 0xd0" /* XGETBV */
++                             : "=a"(xcr0)
++                             : "c"((uint32_t) 0U)
++                             : "%edx");
+ # elif defined(HAVE_AVX_ASM)
+         __asm__ __volatile__(".byte 0x0f, 0x01, 0xd0" /* XGETBV */
+                              : "=a"(xcr0)

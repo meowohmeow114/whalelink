@@ -1,0 +1,5 @@
+hello whalelink watermark scanner
+
+-----WHALELINK-WATERMARK-----
+{"v":1,"ip":"198.51.100.42","mac":"AA:BB:CC:DD:EE:FF","fileId":"0123456789abcdef0123456789abcdef","receivedAt":"2026-12-17T06:00:00.000Z"}
+-----END-WHALELINK-WATERMARK-----

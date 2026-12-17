@@ -2,3 +2,4 @@
 	path = native/third_party/libsodium
 	url = https://github.com/jedisct1/libsodium.git
 	branch = 1.0.20
+	ignore = dirty

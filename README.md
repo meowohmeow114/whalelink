@@ -1,6 +1,6 @@
 # WhaleLink
 
-去中心化的点对点聊天与文件传输平台。没有中心服务器：每个参与者在本机运行一个节点，节点之间通过公网 DHT（Mainline BitTorrent DHT 兼容）互相发现并用 Noise 协议建立端到端加密连接；聊天和文件都在节点之间直传，浏览器只通过本机 WebSocket 与本地节点通信。
+本地优先的端到端加密聊天与文件传输项目，包含 Node/浏览器客户端、Qt C++ 桌面/Android 客户端和水印扫描器。项目从 v2 的去中心化 DHT/Noise 直连起步，现已实现 v3 匿名安全房间：Hub 只转发密文，客户端完成 X25519 + ML-KEM-768 混合握手与 Double Ratchet，并提供管理员密钥、清史、加入密钥、IP 封禁、管理员专属洋葱聊天开关、加密文件互传以及接收文件和聊天背景水印。v2 与 v3 协议不互通，详见[项目设计文档](docs/PROJECT_DESIGN.md)。
 
 ## 项目文档
 
@@ -30,7 +30,7 @@ pnpm install            # 或 npm install
 node src/index.js       # 默认 http://127.0.0.1:8787
 ```
 
-Windows 也可双击 `start-whalelink.cmd`（会自动找 Node；找不到时回退到本机内置 Node）。
+Windows 也可双击 `start-whalelink.cmd`（依次查找 PATH、`ProgramFiles\nodejs`；也可用环境变量 `WHALELINK_NODE` 指定 `node.exe` 路径）。
 
 启动后浏览器打开 `http://127.0.0.1:8787`，填昵称、房间名、口令（可选）→ 加入房间。另一个节点（同一台机器再起一个实例，或另一台联网电脑）用**相同的房间名和口令**加入后即可看到彼此，开始聊天和互发文件。
 
